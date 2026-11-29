@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="810" viewBox="0 0 240 270">
+  <defs>
+    <filter id="skin" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="3" seed="14" result="coarse"/>
+      <feColorMatrix in="coarse" type="matrix" values="0 0 0 0 0.33  0 0 0 0 0.09  0 0 0 0 0.025  2.4 0 0 0 -1.25" result="patches"/>
+      <feComposite in="patches" in2="SourceGraphic" operator="atop" result="browned"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="lumps"/>
+      <feTurbulence type="turbulence" baseFrequency="0.16 0.2" numOctaves="2" seed="8" result="crinkle"/>
+      <feColorMatrix in="lumps" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.6 0 0 0 0" result="hL"/>
+      <feColorMatrix in="crinkle" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.2 0 0 0 0" result="hC"/>
+      <feComposite in="hL" in2="hC" operator="arithmetic" k2="1" k3="1" result="h"/>
+      <feDiffuseLighting in="h" surfaceScale="3" diffuseConstant="1.1" lighting-color="#ffffff" result="diff">
+        <feDistantLight azimuth="225" elevation="60"/>
+      </feDiffuseLighting>
+      <feSpecularLighting in="h" surfaceScale="3" specularConstant="0.9" specularExponent="40" lighting-color="#fff7ee" result="spec">
+        <feDistantLight azimuth="225" elevation="55"/>
+      </feSpecularLighting>
+      <feComposite in="browned" in2="diff" operator="arithmetic" k1="0.3" k2="0.75" result="shaded"/>
+      <feColorMatrix in="browned" type="luminanceToAlpha" result="lum"/>
+      <feComponentTransfer in="lum" result="mask"><feFuncA type="linear" slope="4" intercept="-0.6"/></feComponentTransfer>
+      <feComposite in="spec" in2="mask" operator="in" result="glints"/>
+      <feComposite in="shaded" in2="glints" operator="arithmetic" k2="1" k3="0.7" result="out"/>
+      <feComposite in="out" in2="SourceAlpha" operator="in"/>
+    </filter>
+    <filter id="blur1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1"/></filter>
+    <filter id="blur2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
+    <filter id="blur4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="blur8" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+    <filter id="blur14" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+
+    <radialGradient id="g-breast" cx="0.36" cy="0.32" r="0.72">
+      <stop offset="0" stop-color="#c26a2e"/>
+      <stop offset="0.2" stop-color="#9c4a1d"/>
+      <stop offset="0.45" stop-color="#7a2e10"/>
+      <stop offset="0.7" stop-color="#561a07"/>
+      <stop offset="0.9" stop-color="#3a1004"/>
+      <stop offset="1" stop-color="#260902"/>
+    </radialGradient>
+    <radialGradient id="g-thigh-l" cx="0.38" cy="0.32" r="0.8">
+      <stop offset="0" stop-color="#b65c26"/>
+      <stop offset="0.4" stop-color="#7e2e10"/>
+      <stop offset="0.8" stop-color="#4c1606"/>
+      <stop offset="1" stop-color="#2a0b03"/>
+    </radialGradient>
+    <radialGradient id="g-thigh-r" cx="0.38" cy="0.32" r="0.8">
+      <stop offset="0" stop-color="#8e3e17"/>
+      <stop offset="0.45" stop-color="#63220a"/>
+      <stop offset="0.85" stop-color="#3a1104"/>
+      <stop offset="1" stop-color="#220802"/>
+    </radialGradient>
+    <linearGradient id="g-wing-l" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3a1004"/>
+      <stop offset="0.45" stop-color="#8c3814"/>
+      <stop offset="1" stop-color="#4a1606"/>
+    </linearGradient>
+    <linearGradient id="g-wing-r" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#2a0b03"/>
+      <stop offset="0.45" stop-color="#682509"/>
+      <stop offset="1" stop-color="#3a1104"/>
+    </linearGradient>
+
+    <path id="outline" d="M120,12 C150,10 186,18 206,40 C226,62 232,104 232,140 C234,178 232,214 212,240 C190,262 152,268 120,268 C88,268 50,262 28,240 C8,214 6,178 8,140 C8,104 14,62 34,40 C54,18 90,10 120,12 Z"/>
+    <path id="breast" d="M74,38 C90,22 106,16 120,16 C134,16 150,22 166,38 C200,62 216,110 214,156 C212,200 198,234 178,250 C160,262 140,266 120,266 C100,266 80,262 62,250 C42,234 28,200 26,156 C24,110 40,62 74,38 Z"/>
+    <clipPath id="body"><use href="#outline"/></clipPath>
+  </defs>
+
+  <g filter="url(#skin)">
+    <g clip-path="url(#body)">
+      <use href="#outline" fill="#3a1004"/>
+      <ellipse cx="46" cy="62" rx="44" ry="50" fill="url(#g-thigh-l)"/>
+      <ellipse cx="194" cy="62" rx="44" ry="50" fill="url(#g-thigh-r)"/>
+      <ellipse cx="40" cy="48" rx="18" ry="13" fill="#e8914c" opacity=".5" filter="url(#blur4)"/>
+      <ellipse cx="186" cy="50" rx="14" ry="10" fill="#b8642c" opacity=".3" filter="url(#blur4)"/>
+      <ellipse cx="62" cy="82" rx="30" ry="36" fill="#1c0602" opacity=".35" filter="url(#blur8)"/>
+      <ellipse cx="212" cy="82" rx="30" ry="36" fill="#1c0602" opacity=".45" filter="url(#blur8)"/>
+      <path d="M8,150 C10,130 18,118 30,120 C30,160 32,206 44,240 C30,236 14,220 10,196 C8,182 8,166 8,150 Z" fill="url(#g-wing-l)"/>
+      <path d="M232,150 C230,130 222,118 210,120 C210,160 208,206 196,240 C210,236 226,220 230,196 C232,182 232,166 232,150 Z" fill="url(#g-wing-r)"/>
+      <use href="#breast" fill="url(#g-breast)"/>
+      <ellipse cx="84" cy="102" rx="34" ry="58" fill="#f0984f" opacity=".45" filter="url(#blur14)"/>
+      <ellipse cx="80" cy="96" rx="12" ry="38" fill="#ffe3c0" opacity=".32" filter="url(#blur8)"/>
+      <ellipse cx="78" cy="88" rx="5" ry="24" fill="#fff4e6" opacity=".45" filter="url(#blur4)"/>
+      <ellipse cx="150" cy="96" rx="20" ry="40" fill="#d97a3a" opacity=".3" filter="url(#blur8)"/>
+      <ellipse cx="176" cy="168" rx="34" ry="86" fill="#1c0602" opacity=".38" filter="url(#blur14)"/>
+      <ellipse cx="120" cy="244" rx="70" ry="26" fill="#1c0602" opacity=".35" filter="url(#blur14)"/>
+      <path d="M118,26 C117,80 117,160 118,226" fill="none" stroke="#eaa05e" stroke-width="2.5" opacity=".24" filter="url(#blur2)"/>
+      <path d="M124,22 C123,80 123,170 125,262" fill="none" stroke="#1c0602" stroke-width="6" opacity=".42" filter="url(#blur4)"/>
+      <g fill="none" stroke="#160401" stroke-linecap="round" filter="url(#blur4)">
+        <use href="#breast" stroke-width="5" opacity=".55"/>
+        <use href="#outline" stroke-width="6" opacity=".5"/>
+      </g>
+      <ellipse cx="120" cy="24" rx="15" ry="11" fill="#160401" filter="url(#blur2)"/>
+      <ellipse cx="120" cy="17" rx="7" ry="5" fill="#5e1e08" filter="url(#blur1)"/>
+      <ellipse cx="118" cy="15" rx="2.5" ry="1.3" fill="#d98a4c" opacity=".4" filter="url(#blur1)"/>
+      <path d="M98,256 C106,248 134,248 142,256 C138,264 102,264 98,256 Z" fill="#2a0b03" opacity=".7" filter="url(#blur2)"/>
+      <path d="M102,254 C112,250 128,250 138,254" fill="none" stroke="#a9521f" stroke-width="1" opacity=".3" filter="url(#blur1)"/>
+    </g>
+  </g>
+</svg>

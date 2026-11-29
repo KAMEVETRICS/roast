@@ -1,0 +1,14 @@
+{
+  "name": "roast",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A disappointed Nigerian uncle visits your GitHub, Instagram, TikTok, X or website and roasts you. Runs on a Fly.io Sprite.",
+  "scripts": {
+    "test": "node --test --test-timeout=30000",
+    "start": "node src/server.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
