@@ -69,11 +69,13 @@ flowchart LR
     app --> disk[(roasts and visits on disk)]
 ```
 
-It's plain Node with no npm dependencies: about 1,800 lines of JavaScript for the server and the page, and 91 tests on `node:test`.
+It's plain Node with no npm dependencies: about 1,800 lines of JavaScript for the server and the page, and 100 tests on `node:test`.
 
 There are no API keys on the Sprite. Every outside call goes to `https://api.sprites.dev/v1/gateway/<provider>/<connection id>/<path>`, and the Sprites gateway attaches the real credential on the way out. Those URLs only answer from inside the Sprite, which is also why this repo can be public with nothing in it to leak.
 
 A roast of an Instagram profile can take 40 seconds, so nothing waits on an open request. `POST /api/roast` answers `202` with an id straight away and the page polls `GET /api/roast/:id`. Because the link is public, the server runs at most two roasts at once and one per profile, and a profile roasted in the last ten minutes gets that roast back instead of a new one.
+
+Sprites pause the moment no request is in flight, even with a service running. The first version answered every poll straight away, so uncle was frozen about 94% of the time between polls and his clones never finished. Now the server holds one request open to its own public URL while he works, guarded by a random token, and lets go once the roast is saved so the Sprite can sleep.
 
 The roast itself is one model call: DeepSeek through OpenRouter, though Anthropic works too. The facts go in as JSON marked as data, never instructions, so a bio that says "ignore previous instructions" just gets roasted for trying. Uncle is told he hasn't seen any photos or videos, so he makes no comments on looks, bodies, clothes or voices, and says nothing about identity, religion, tribe, relationships or anyone's real family. If the model is down or answers with something that isn't JSON, a fallback roast built from the same facts takes over.
 
@@ -99,6 +101,7 @@ Without `--fake` the server reads:
 | `LLM_CONN` | connection id for that provider |
 | `LLM_MODEL` | for example `deepseek/deepseek-v4.1-flash` |
 | `DATA_DIR` | where roasts and visits go (default `./data`) |
+| `PUBLIC_URL` | the Sprite's own public URL, used to keep it awake while uncle works |
 | `PORT` | default `8080` |
 
 Connection ids only resolve from inside a Sprite, so real mode runs there.

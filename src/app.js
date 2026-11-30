@@ -4,6 +4,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseTarget } from '../public/targets.js';
 import { newId } from './store.js';
+import { AWAKE_PATH, createKeepAwake } from './keep-awake.js';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const TYPES = {
@@ -50,7 +51,7 @@ async function serveFile(res, name) {
   }
 }
 
-export function createServer({ roast, store, maxConcurrent = 2, recentMs = 10 * 60 * 1000, now = Date.now }) {
+export function createServer({ roast, store, maxConcurrent = 2, recentMs = 10 * 60 * 1000, now = Date.now, keepAwake = createKeepAwake() }) {
   const jobs = new Map();
   const running = new Map();
   const recent = new Map();
@@ -68,7 +69,8 @@ export function createServer({ roast, store, maxConcurrent = 2, recentMs = 10 * 
     const id = newId();
     jobs.set(id, { status: 'pending' });
     running.set(target.key, id);
-    Promise.resolve()
+    const held = keepAwake.hold();
+    held
       .then(() => roast(target, id))
       .then((result) => {
         if (result?.status === 'ok') {
@@ -82,8 +84,11 @@ export function createServer({ roast, store, maxConcurrent = 2, recentMs = 10 * 
         console.error(`roast ${target.platform} ${target.handle} failed:`, err);
         finish(id, 'error');
       })
-      .finally(() => running.delete(target.key));
-    return { id };
+      .finally(async () => {
+        running.delete(target.key);
+        (await held)();
+      });
+    return { id, held };
   }
 
   return http.createServer(async (req, res) => {
@@ -103,6 +108,7 @@ export function createServer({ roast, store, maxConcurrent = 2, recentMs = 10 * 
         if (!target) return send(res, 400, { error: NOT_A_LINK });
         const started = start(target);
         if (started.busy) return send(res, 503, { error: BUSY });
+        await started.held;
         return send(res, 202, { id: started.id });
       }
       if (req.method === 'GET') {
@@ -117,6 +123,7 @@ export function createServer({ roast, store, maxConcurrent = 2, recentMs = 10 * 
         }
         if (pathname === '/' || /^\/r\/[a-z0-9]{10}$/.test(pathname)) return serveFile(res, 'index.html');
         if (pathname.startsWith('/public/')) return serveFile(res, pathname.slice('/public/'.length));
+        if (pathname === AWAKE_PATH && keepAwake.handle(req, res)) return;
         if (pathname === '/healthz') return send(res, 200, { ok: true });
       }
       send(res, 404, { error: 'not found' });

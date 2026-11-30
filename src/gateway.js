@@ -99,7 +99,7 @@ export function llmClient(fetchImpl, env) {
   }
   if (provider === 'openrouter') {
     return async (system, user) => {
-      const data = await post('v1/chat/completions', { model: env.LLM_MODEL, temperature: 1.1, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] });
+      const data = await post('v1/chat/completions', { model: env.LLM_MODEL, max_tokens: 8000, temperature: 1.1, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] });
       return data.choices[0].message.content;
     };
   }

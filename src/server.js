@@ -4,6 +4,7 @@ import { createStore } from './store.js';
 import { roast, makeSources } from './roast.js';
 import { fakeSources } from './fake-sources.js';
 import { createFlavorPicker } from './flavor.js';
+import { createKeepAwake } from './keep-awake.js';
 import { githubClient, llmClient, apifyClient, firecrawlClient, cloneRepo } from './gateway.js';
 
 const env = process.env;
@@ -26,6 +27,7 @@ if (env.UNCLE_FAKE === '1' || process.argv.includes('--fake')) {
 }
 
 const pickFlavor = createFlavorPicker();
-const server = createServer({ roast: (target, id) => roast(target, { sources, llm, store, id, pickFlavor }), store });
+const keepAwake = createKeepAwake({ publicUrl: env.PUBLIC_URL });
+const server = createServer({ roast: (target, id) => roast(target, { sources, llm, store, id, pickFlavor }), store, keepAwake });
 const port = Number(env.PORT ?? 8080);
 server.listen(port, () => console.log(`Roast listening on :${port}`));

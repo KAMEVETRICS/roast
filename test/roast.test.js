@@ -149,6 +149,13 @@ test('llmClient speaks Anthropic and OpenRouter through the gateway', async () =
   assert.equal(calls[1].body.messages[0].role, 'system');
 });
 
+test('OpenRouter requests cap the reply, with room for the model to think first', async () => {
+  let body;
+  const fetchImpl = async (url, init) => { body = JSON.parse(init.body); return Response.json({ choices: [{ message: { content: 'hi' } }] }); };
+  await llmClient(fetchImpl, { LLM_PROVIDER: 'openrouter', LLM_CONN: 'c', LLM_MODEL: 'm' })('sys', 'usr');
+  assert.equal(body.max_tokens, 8000);
+});
+
 test('each roast gets its own kind of uncle, and the visit remembers it for next time', async () => {
   const { deps, llmCalls } = await setup({ repos: [repo('app')] });
   const seen = [];
